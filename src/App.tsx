@@ -86,7 +86,8 @@ function App() {
             {forecast.past.length > 0 && <PastWeeks days={forecast.past} units={latest.daily_units} />}
           </>
         )}
-        <Footer />
+        {/* Shown once the first reading has answered, so it never jumps down the page when the dashboard appears. */}
+        {(latest || forecast.error) && <Footer />}
       </main>
     </div>
   )

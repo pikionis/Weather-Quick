@@ -106,8 +106,8 @@ export default function Next7Chart({ days, metric, unit, label, lines, ready }: 
               stroke="var(--source)"
               strokeWidth={2}
               strokeDasharray="6 5"
-              dot={{ r: 3.5, fill: '#ffffff', stroke: 'var(--source)', strokeWidth: 2, strokeDasharray: '0' }}
-              activeDot={{ r: 5, fill: '#ffffff', stroke: 'var(--source)', strokeWidth: 2, strokeDasharray: '0' }}
+              dot={{ r: 3.5, fill: 'var(--card-solid)', stroke: 'var(--source)', strokeWidth: 2, strokeDasharray: '0' }}
+              activeDot={{ r: 5, fill: 'var(--card-solid)', stroke: 'var(--source)', strokeWidth: 2, strokeDasharray: '0' }}
               isAnimationActive={false}
             >
               <LabelList dataKey="sourceLabel" position="top" offset={10} className="line-label" />
@@ -119,8 +119,8 @@ export default function Next7Chart({ days, metric, unit, label, lines, ready }: 
               stroke="var(--ours)"
               strokeWidth={3}
               strokeLinejoin="round"
-              dot={{ r: 4.5, fill: 'var(--ours)', stroke: '#ffffff', strokeWidth: 2 }}
-              activeDot={{ r: 6, fill: 'var(--ours)', stroke: '#ffffff', strokeWidth: 2 }}
+              dot={{ r: 4.5, fill: 'var(--ours)', stroke: 'var(--card-solid)', strokeWidth: 2 }}
+              activeDot={{ r: 6, fill: 'var(--ours)', stroke: 'var(--card-solid)', strokeWidth: 2 }}
               isAnimationActive={false}
             >
               <LabelList dataKey="oursLabel" position="left" offset={10} className="line-label line-label-ours" />

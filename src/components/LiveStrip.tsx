@@ -48,7 +48,7 @@ export default function LiveStrip({ days, today, at, measure, units: u, onPick }
           {measure === 'temp' && <Line dataKey="max" name="max" stroke="var(--temp)" strokeWidth={2.5} dot={false} isAnimationActive={false} />}
           {measure === 'temp' && <Line dataKey="min" name="min" stroke="var(--min)" strokeWidth={2.5} dot={false} isAnimationActive={false} />}
           <ReferenceLine x={today} stroke="var(--ink)" strokeDasharray="3 3" label={{ value: 'Today', position: 'top', fill: 'var(--ink)', fontSize: 11 }} />
-          {at !== today && <ReferenceLine x={at} stroke="var(--signal)" strokeWidth={2} />}
+          {at !== today && <ReferenceLine x={at} stroke="var(--ink)" strokeWidth={2} />}
         </ComposedChart>
       </ResponsiveContainer>
       <figcaption className="chart-label">
