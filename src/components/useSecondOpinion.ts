@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { lastDays } from '../lib/correction/dates'
+import { addDays, lastDays } from '../lib/correction/dates'
 import { correctedForecast, sourceDays, type ForecastDay } from '../lib/correction/forecast'
 import {
   HISTORY_DAYS,
@@ -45,7 +45,11 @@ async function request(range: Range): Promise<Answers> {
       return [from(previous.default as unknown as PreviousRunsResponse, range.start), from(era5.default as unknown as Era5Response, range.start)]
     }
   }
-  return Promise.all([fetchPreviousRuns(previousRunsUrl(KOS, range), fetchInTime), fetchEra5(era5Url(KOS, range), fetchInTime)])
+  // The archive takes an end date up to today in UTC. From 00:00 to 02:00 (03:00 in summer) Kos is already on the next
+  // date, so asking ERA5 for today failed with HTTP 400 every night. ERA5 runs about 7 days behind, so ending
+  // yesterday loses nothing.
+  const era5Range = { start: range.start, end: addDays(range.end, -1) }
+  return Promise.all([fetchPreviousRuns(previousRunsUrl(KOS, range), fetchInTime), fetchEra5(era5Url(KOS, era5Range), fetchInTime)])
 }
 
 /** Dev only: a sample's hours from `start` on, as if the API had been asked for that range. */
