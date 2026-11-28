@@ -182,6 +182,48 @@ This is what step 6 will show in Next 7 days, from `correctedForecast` with the 
   - The switches add and remove their line or band. The tooltips open. The states for limit, too few days (6 days at lead 1, from 40 days of data), blocked and no answer show as designed. No console errors and no sideways scroll.
   - **CSP:** the build, served locally with the headers of `vercel.json` and live data, gave 0 violations over both dashboards and the phone width. The control request (example.com) was caught.
 
+## Water design (2026-11-29)
+
+- **Petros chose a new look** after seeing the concept `docs/design/water-ripples.html`: water over the whole page and the boxes as dark glass on top. Every box, switch, chart and table works as before; no feature came or went. It goes in before step 6b, so the runner verdict is built once, in this look.
+- **The water** (`src/lib/water.ts`, tested; drawn by `src/components/Water.tsx`):
+  - The surface is a height field on the wave equation, on a grid of 4 px cells (5 on a phone), at most about 85,000 cells. WebGL bends a painted sea floor under the slopes and adds light. No library.
+  - **It follows now.** The current rain, as mm an hour, falls as drops (8 × √(mm/h), at most 30 a second). The wind makes small chop. The weather code sets the colour: clear, cloud or rain. The pointer leaves a trail; a tap on open water makes a ring.
+  - It loads after the page (a 3.1 KB gzip chunk) and stops drawing when nothing moves. Under reduced motion it moves only where it is touched. Without WebGL, or if the GPU drops the context, the page keeps a still gradient of the same sea.
+- **Glass.** Every text sits on glass, the page header and the footer included: on bare water, the grey text over the lightest water would fall to 1.7:1. The glass is 66% dark. Over the lightest water (computed, without the blur, which only lowers the peaks), the grey text has 5.3:1, the body text 9.3:1, the links 5.7:1 and the red "now" 4.5:1.
+- **Chart colours for the dark glass**, checked with the `dataviz` validator on the glass (`#0c2232`) and on glass over the lightest water (`#143f4f`), chart by chart:
+
+  | Series | Colour | Check |
+  | --- | --- | --- |
+  | Temperature, max | `#db8833` | ΔE 23.4 against dew point, 25.9 against min |
+  | Min | `#5b9ddf` | |
+  | Dew point | `#a57cd2` | |
+  | Wind | `#2baea1` | alone in its chart |
+  | Rain | `#4d9cc7` | alone in its chart |
+  | Ours / source | `#3a8bf5` / `#8c97a3` | ΔE 15.8, as on the menu in step 6 |
+  | Now on the instrument | `#f05653` | ΔE 21.1 against dew point |
+
+  All pass the lightness band, contrast ≥ 3:1 and ΔE ≥ 15, except the two deliberate neutrals: the source grey and the white trace line. The coral of "now" was too close to the orange of the temperature (ΔE 5.0 for deutan vision). So the day picked on the live strip, which sits next to the temperature lines, is now marked in white.
+- **The footer appears once the first reading has answered.** Before that it sat under the loading box, and jumped down when the dashboard appeared. As a glass box that jump scored a CLS of 0.158; now 0.
+- **Measured**, on the build served with the headers of `vercel.json`, with live data, in headless Chrome on the real GPU (Radeon RX 480), against `main` measured the same way:
+
+  | | LCP | CLS | Slowest click |
+  | --- | --- | --- | --- |
+  | `main`, 1440 px | 1,096 ms | 0.021 | 144 ms |
+  | Water, 1440 px | 568 ms | 0 | 48 ms |
+  | `main`, 390 px, CPU 4× slower | 636 ms | 0 | 376 ms |
+  | Water, 390 px, CPU 4× slower | 432 ms | 0 | 400 ms |
+
+  The water's own work is 2.8 ms a frame at 1440 × 900 (Node, the same code). The slow clicks on a slow phone come from `main` already (see Rough edges).
+- **Found on the way: ERA5 failed every night from 00:00 to 02:00 in Kos.**
+  - The archive takes an `end_date` up to today in UTC: *"Parameter 'end_date' is out of allowed range from 1940-01-01 to 2026-11-28"*, asked at 01:40 on 29 November in Kos.
+  - The page asked up to today in Kos, a day ahead of UTC for those two hours (three in summer), so the second opinion showed "Not available now".
+  - It now asks ERA5 up to yesterday. ERA5 runs about 7 days behind, so nothing is lost. Checked live at 01:44 in Kos: the tile shows ours.
+- **Checked:**
+  - 124 tests, lint, `tsc -b` and the build pass. The first load stays at 89.6 KB gzip.
+  - At 1440 and 390 px, with the fixtures and live, the step 6 checks give the same values and texts. The switches, tooltips and Max/Min/Chart/Table work, with no console errors and no sideways scroll.
+  - With the current reading turned to rain in the browser, the water darkens and drops fall.
+  - **CSP:** the build with the `vercel.json` headers gave 0 violations over both dashboards and the phone width; the control request was caught.
+
 ## Designs for the second opinion and the runner verdict (2026-11-26)
 
 - `docs/design/` holds three artboards from the Claude Design canvas: the second opinion filled in (step 6), the four states of its Now tile, and the runner verdict. Its README says what each file shows and what was decided.
@@ -254,7 +296,12 @@ This is what step 6 will show in Next 7 days, from `correctedForecast` with the 
 - **The ERA5 client also asks for dew point and wind**, because the shared `Era5HourlyField` type lists them. The correction reads temperature only.
 - **A comment in `openMeteo.ts`** still says the Previous Runs sample has lead days 1, 3 and 7. It is a shared type, so it waits for an OK.
 - **A missing ERA5 day stretches the bias window** one day further back: the bias takes the latest 21 days that have both values, never fewer. The fixtures have no such gap.
-- **No dark mode.** The design has light tokens only, so the page sets `color-scheme: light`.
+- **No light mode.** The water design is dark only (`color-scheme: dark`).
+- **The water has no night yet.** Its colour follows the weather code only; sunrise and sunset come with step 6b.
+- **The live scene keeps its daylight colours**, a light picture inside a dark box.
+- **The water follows the current reading** (rain over the last 15 minutes), the live scene follows the hour. For a few minutes they can disagree on rain.
+- **Slow clicks on a slow phone.** With the CPU 4× slower, some clicks take about 375 ms on `main` already, over the 200 ms INP target: switching a chart re-renders Recharts. The water adds about 25 ms. Not fixed here.
+- **Not measured on a real phone.** The blur behind the glass is redrawn while the water moves, which costs GPU and battery. Measured only in headless Chrome, with a desktop GPU and a slowed CPU.
 - **The trace redraws on every cursor move** (about 170 points). Smooth on a laptop; not measured on a slow phone.
 - **One reading moves the whole live scene.** Open-Meteo gives wind, rain and temperature for the Kos grid cell, so every particle and drop follows the same values; it is not a wind field like a weather map's. A real field needs more points (Open-Meteo takes several coordinates in one call): a new request and a type change, so it waits for an OK.
 - **The coastline is 1:10m.** Good for the shape of Kos and its neighbours, not for coves or harbours.
