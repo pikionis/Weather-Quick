@@ -7,6 +7,7 @@ These are the source files of three artboards from the Claude Design canvas "Wea
 | `second-opinion.dc.html` | Second opinion · step 6 | 6 | The second opinion filled in: the menu switches, the Now tile, Next 7 days (chart and table), Track record, and the "Why ours should beat the source" box |
 | `second-opinion-states.dc.html` | Second opinion tile · states | 6 | The Now tile in its four states: ours wins, the source wins, data missing, too few days |
 | `run-verdict.dc.html` | Best days to run · verdict | 6b | The runner verdict: the best days, one card per day, the "When do you run?" choice and "How we score" |
+| `water-ripples.html` | (not on the canvas) | water design | The look Petros chose on 2026-11-29: water over the whole page, ripples from rain, wind and the pointer, dark glass panels. A plain page: open it in a browser. Its data is the 25 November sample. |
 
 ## Decisions in these designs
 
