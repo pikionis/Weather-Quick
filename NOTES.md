@@ -259,6 +259,31 @@ This is what step 6 will show in Next 7 days, from `correctedForecast` with the 
   - In headless Chrome, at 1440 and 390 px, with the fixture and live: every card matches. Evening shows "Dark", and the 22:45 fixture shows the night water. Live at 12:18 in Kos, today's best run was 16:00–18:00, "Dark".
   - CSP: 0 violations over both dashboards and the phone width, with 15 clicks on the Overview; the control request was caught. CLS 0; slowest click 48 ms.
 
+## Live scene (2026-11-29)
+
+- **Why.** In the water design, the "Live over Kos" picture looked like another app:
+  - a light, flat map on a tilted plane, with grey wedges at its top corners where the plane ended;
+  - a second, still sea inside the page's water;
+  - wind particles that read as noise, and green land that meant temperature but looked like grass.
+
+  Petros saw the concept `docs/design/live-scene.html` and asked for it to go live.
+- **What changed** (`KosScene.tsx`, loaded lazily behind a dark box of the same size):
+  - **The sea is the page's water.** One WebGL engine (`waterGl.ts`) now draws both the background and the scene. In the scene the coast is a wall (`src/lib/water.ts`): the ripples stop and reflect there, and pale shallows run along every coast.
+  - **Land** is dark, with a lit coastline, seen from above. The map covers the box around Kos with no gap (`coverFrame` in `src/lib/scene.ts`).
+  - **Wind** is lines that drift where it blows and sway a little across their path, so they never read as rain. **Rain** is short streaks that ring the sea where they land.
+  - **Temperature** is a glow around Kos: blue when cold, sea-green when mild, amber when warm, coral when hot. The number is on the glass tag beside it.
+  - **Night** comes from each day's own sunrise and sunset, so it is right on the timeline too: the water turns night blue and the land darker. The days keep their sunrise and sunset for this.
+  - **The places named** (Bodrum, Kalymnos, Pserimos, Nisyros) come from the Open-Meteo Geocoding API, checked on 2026-11-29. It has no entry for the island of Nisyros, so its name sits on its main town, Mandráki. A name just past the top or bottom edge is drawn at the edge.
+- **Kept as they were:** the timeline, Play and Now, the reading, the day strip, and the layers. Temperature is now the glow instead of the land's colour; Wind and Rain keep their jobs. Under reduced motion the scene shows still arrows and nothing moves by itself. Off screen it stops.
+- **Checked:**
+  - 174 tests, lint, `tsc -b` and the build pass. The first load fell from 92.1 to 89.0 KB gzip, since the scene now loads after the page (5.6 KB).
+  - In headless Chrome on the real GPU, at 1440 and 390 px, with the fixture and live:
+    - the night of 25 November, the rain of 30 November at 05:00 (rings on the sea only), and the live day all draw as in the concept;
+    - reduced motion keeps a still picture;
+    - with the three layers off there is no wind and no glow;
+    - no console errors and no sideways scroll.
+  - CSP: 0 violations over both dashboards and the phone width, the control caught. CLS 0; the slowest click took 56 ms on a laptop and 240 ms with the CPU 4× slower, against 400 ms before.
+
 ## Designs for the second opinion and the runner verdict (2026-11-26)
 
 - `docs/design/` holds three artboards from the Claude Design canvas: the second opinion filled in (step 6), the four states of its Now tile, and the runner verdict. Its README says what each file shows and what was decided.
@@ -335,12 +360,12 @@ This is what step 6 will show in Next 7 days, from `correctedForecast` with the 
 - **The runner score uses the source's temperature**, not our correction, and the source's hours for everything else. Our correction is per day, not per hour.
 - **The runner score's words beyond the design** ("Cold", "Warm", "Hot", "Very humid") are our own limits, not checked with a runner.
 - **"Dark" is a rule of thumb**: an hour's middle against sunrise and sunset. Twilight, a full moon or street lights do not count.
-- **The live scene keeps its daylight colours**, a light picture inside a dark box.
+- **Two waters run at once**, the background and the scene: two wave grids and two WebGL canvases. The scene stops off screen; on a slow phone both still cost GPU and battery, not measured on a real one.
 - **The water follows the current reading** (rain over the last 15 minutes), the live scene follows the hour. For a few minutes they can disagree on rain.
 - **Slow clicks on a slow phone.** With the CPU 4× slower, some clicks take about 375 ms on `main` already, over the 200 ms INP target: switching a chart re-renders Recharts. The water adds about 25 ms. Not fixed here.
 - **Not measured on a real phone.** The blur behind the glass is redrawn while the water moves, which costs GPU and battery. Measured only in headless Chrome, with a desktop GPU and a slowed CPU.
 - **The trace redraws on every cursor move** (about 170 points). Smooth on a laptop; not measured on a slow phone.
-- **One reading moves the whole live scene.** Open-Meteo gives wind, rain and temperature for the Kos grid cell, so every particle and drop follows the same values; it is not a wind field like a weather map's. A real field needs more points (Open-Meteo takes several coordinates in one call): a new request and a type change, so it waits for an OK.
+- **One reading moves the whole live scene.** Open-Meteo gives wind, rain and temperature for the Kos grid cell, so every wind line and drop follows the same values; it is not a wind field like a weather map's. The lines sway for the look, not because the wind changes across the frame. A real field needs more points (Open-Meteo takes several coordinates in one call): a new request and a type change, so it waits for an OK.
 - **The coastline is 1:10m.** Good for the shape of Kos and its neighbours, not for coves or harbours.
 - **More variables are possible.** Open-Meteo also gives cloud cover, pressure, humidity, visibility, sunshine, and waves through the Marine API. Each would change the shared type (cloud cover could draw clouds on the scene); they wait for an OK and a real sample.
 - **On a phone** the instrument's day columns are tight (about 44 px each), so the sky text shows only in the reading.
