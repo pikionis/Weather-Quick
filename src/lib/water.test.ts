@@ -88,6 +88,20 @@ describe('the surface', () => {
     expect(sum(s.cur)).toBeLessThan(early)
   })
 
+  it('a wall of land stops the ring: nothing gets through, and a drop on land does nothing', () => {
+    // A wall down column 20, then open water beyond it.
+    const wall = new Uint8Array(41 * 41)
+    for (let j = 0; j < 41; j++) wall[j * 41 + 20] = 1
+    const s = surface(41, 41, wall)
+    drop(s, 10, 20, 2, 4)
+    for (let n = 0; n < 40; n++) step(s)
+    for (let j = 0; j < 41; j++) for (let i = 20; i < 41; i++) expect(s.cur[j * 41 + i]).toBe(0)
+    expect(s.cur.slice(0, 41 * 41).some((v, k) => k % 41 < 20 && v !== 0)).toBe(true)
+    const before = [...s.cur]
+    drop(s, 20, 20, 0.5, 9)
+    expect([...s.cur]).toEqual(before)
+  })
+
   it('slopes: 128 when flat, opposite sides of a dent lean opposite ways', () => {
     const s = surface(9, 9)
     const out = new Uint8Array(9 * 9 * 4)

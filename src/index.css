@@ -45,11 +45,6 @@
   --source-menu: var(--source);
   --ours-menu: var(--ours);
 
-  /* The live scene keeps its daylight picture */
-  --sky-top: #b7cde2;
-  --sky-bottom: #e6eef6;
-  --sea: #9fc0db;
-
   /* The instrument dashboard */
   --paper: var(--bg);
   --panel: var(--card-solid);
@@ -735,82 +730,117 @@ a:hover {
 .live-when[data-kind='Forecast'] .live-kind {
   color: var(--accent);
 }
+/* The scene (docs/design/live-scene.html): the page's water seen from above, dark land, a lit coast */
 .scene {
   position: relative;
   height: 440px;
   overflow: hidden;
-  border-radius: 10px;
-  perspective: 900px;
-  perspective-origin: 50% 20%;
-  background: var(--sky-top);
+  border-radius: 14px;
+  background: #031522;
+  isolation: isolate;
+  touch-action: pan-y;
 }
-.sky {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 60%);
-  transition: filter 600ms var(--ease);
-}
-.rain-light .sky {
-  filter: saturate(0.7) brightness(0.95);
-}
-.rain-moderate .sky {
-  filter: saturate(0.45) brightness(0.82);
-}
-.rain-heavy .sky {
-  filter: saturate(0.25) brightness(0.68);
-}
-/* The map lies on a tilted plane, centred, at its own proportions: the far side recedes into the sky. */
-.ground {
-  position: absolute;
-  top: 54%;
-  left: 50%;
-  width: 104%;
-  aspect-ratio: 800 / 722;
-  transform: translate(-50%, -50%) rotateX(54deg);
-  transform-origin: 50% 50%;
-  box-shadow: 0 -24px 80px rgb(20 32 43 / 0.25);
-}
-.ground svg,
-.wind-canvas,
-.rain-canvas {
+.scene > canvas,
+.scene > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
 }
-.map-sea {
-  fill: var(--sea);
+.scene .land-top {
+  stop-color: #10283a;
 }
-.map-land {
-  fill: var(--land, #b9cfa6);
-  stroke: rgb(20 32 43 / 0.35);
-  stroke-width: 1;
-  transition: fill 600ms var(--ease);
+.scene .land-bottom {
+  stop-color: #0a1b29;
 }
-.map-town {
-  fill: var(--signal);
-  stroke: #ffffff;
-  stroke-width: 2.5;
+.scene.night .land-top {
+  stop-color: #0c1a26;
 }
-.map-label {
-  font-size: 24px;
-  font-weight: 700;
-  fill: #14202b;
-  paint-order: stroke;
-  stroke: rgb(255 255 255 / 0.9);
-  stroke-width: 5px;
+.scene.night .land-bottom {
+  stop-color: #060f17;
+}
+.scene .warm {
+  mix-blend-mode: screen;
+}
+.scene .coast-glow {
+  fill: none;
+  stroke: rgb(120 205 255 / 0.22);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+.scene .coast {
+  fill: none;
+  stroke: rgb(200 236 255 / 0.78);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.scene .place {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: rgb(234 244 251 / 0.5);
+}
+.scene .vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 90px 24px rgb(2 8 14 / 0.7);
+}
+/* The name on glass, beside a white dot that glows with the temperature */
+.town {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translate(-9px, -50%);
+  pointer-events: none;
+}
+.town-dot {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.town-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.2);
+}
+.town-tag,
+.scene-reading {
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(6 20 32 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+}
+.town-tag {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.town-tag span {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .scene-reading {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
-  max-width: calc(100% - 24px);
+  left: 14px;
+  bottom: 14px;
+  max-width: calc(100% - 28px);
   box-sizing: border-box;
   margin: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgb(4 18 30 / 0.78);
-  color: var(--ink);
+  padding: 8px 14px;
+  border-radius: 12px;
   font-size: 13px;
   font-weight: 500;
 }
@@ -1664,11 +1694,7 @@ details summary {
     font-size: 24px;
   }
   .scene {
-    height: 340px;
-  }
-  .ground {
-    width: 150%;
-    transform: translate(-50%, -50%) rotateX(48deg);
+    height: 360px;
   }
   .instrument {
     grid-template-columns: minmax(0, 1fr);
@@ -1727,9 +1753,7 @@ details summary {
   }
   .needle path,
   .vane-turn,
-  .trange-pos,
-  .map-land,
-  .sky {
+  .trange-pos {
     transition: none;
   }
 }

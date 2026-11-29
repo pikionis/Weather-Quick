@@ -10,6 +10,9 @@ export interface Day {
   windMax: number
   gustMax: number
   code: number
+  /** Local date-times, e.g. "2026-11-26T06:59". */
+  sunrise: LocalDateTime
+  sunset: LocalDateTime
 }
 
 export function toDays(daily: ForecastResponse['daily']): Day[] {
@@ -22,6 +25,8 @@ export function toDays(daily: ForecastResponse['daily']): Day[] {
     windMax: daily.wind_speed_10m_max[i],
     gustMax: daily.wind_gusts_10m_max[i],
     code: daily.weather_code[i],
+    sunrise: daily.sunrise[i],
+    sunset: daily.sunset[i],
   }))
 }
 

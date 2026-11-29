@@ -19,6 +19,7 @@ import type { ForecastResponse } from './openMeteo'
 const forecast = forecastJson satisfies ForecastResponse
 const day = (date: string, max: number, rain: number): Day => ({
   date, max, min: max - 5, rain, rainChance: 0, windMax: 0, gustMax: 0, code: 0,
+  sunrise: `${date}T07:00`, sunset: `${date}T17:00`,
 })
 
 describe('days', () => {
@@ -43,6 +44,8 @@ describe('days', () => {
       windMax: forecast.daily.wind_speed_10m_max[28],
       gustMax: forecast.daily.wind_gusts_10m_max[28],
       code: forecast.daily.weather_code[28],
+      sunrise: '2026-11-25T06:58',
+      sunset: '2026-11-25T16:56',
     })
   })
 
