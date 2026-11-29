@@ -57,7 +57,7 @@ function App() {
   return (
     <>
       <Suspense fallback={null}>
-        <Water current={latest?.current ?? null} />
+        <Water latest={latest} />
       </Suspense>
       <div className={menu ? 'shell menu-open' : 'shell'}>
         <Sidebar

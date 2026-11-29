@@ -60,6 +60,19 @@
   --signal-tint: rgb(240 86 83 / 0.14);
   --range: #6f8fae;
 
+  /* Best days to run: Good, OK and Poor on the glass. Text ≥ 4.5:1 on its pill, bars ≥ 3:1 on the glass. */
+  --good: #3fbf7f;
+  --good-text: #7fdca5;
+  --good-tint: rgb(63 191 127 / 0.16);
+  --good-edge: rgb(63 191 127 / 0.4);
+  --ok: #e0a23a;
+  --ok-text: #f2c060;
+  --ok-tint: rgb(224 162 58 / 0.16);
+  --ok-edge: rgb(224 162 58 / 0.4);
+  --poor: #e8605f;
+  --poor-text: #ff9a9a;
+  --poor-tint: rgb(232 96 95 / 0.16);
+
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
@@ -990,6 +1003,232 @@ tbody th {
 }
 .num {
   text-align: right;
+}
+
+/* Best days to run (docs/design/run-verdict.dc.html), in the dark glass */
+.run-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.run-ctrl p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.run-ctrl .segs {
+  flex-wrap: wrap;
+}
+.run-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+.run-verdict.good {
+  background: var(--good-tint);
+  border-color: var(--good-edge);
+  color: var(--good-text);
+}
+.run-verdict.ok {
+  background: var(--ok-tint);
+  border-color: var(--ok-edge);
+  color: var(--ok-text);
+}
+.run-verdict .band-icon {
+  flex: 0 0 28px;
+  margin-top: 2px;
+}
+.run-verdict p {
+  margin: 0;
+  color: var(--ink);
+}
+.run-verdict .run-head {
+  font-size: 19px;
+  font-weight: 600;
+}
+.run-verdict .run-sub {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.run-avoid {
+  margin: -4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Six days in a row on a laptop, two on a phone; a short last row keeps the cards' width. */
+.run-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.run-day {
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.03);
+}
+.run-day p {
+  margin: 0;
+}
+.run-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.run-top p {
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Good, OK and Poor: their colours are used for nothing else, and always come with an icon and a word. */
+.band {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.band .band-icon {
+  stroke-width: 3;
+}
+.band-good {
+  background: var(--good-tint);
+  color: var(--good-text);
+}
+.band-ok {
+  background: var(--ok-tint);
+  color: var(--ok-text);
+}
+.band-poor {
+  background: var(--poor-tint);
+  color: var(--poor-text);
+}
+.run-score {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.run-score span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+/* The bar sits on the glass itself (3:1 or more); a hairline shows the full 100. */
+.run-bar {
+  height: 6px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  overflow: hidden;
+}
+.run-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.bar-good {
+  background: var(--good);
+}
+.bar-ok {
+  background: var(--ok);
+}
+.bar-poor {
+  background: var(--poor);
+}
+.run-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+.dark-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  font-size: 12px;
+}
+.run-sentence {
+  font-size: 13px;
+  color: var(--muted);
+}
+.how {
+  padding-top: 4px;
+  border-top: 1px solid var(--row);
+}
+.how summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.how-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 4px 0 8px;
+}
+.how-text {
+  flex: 1 1 300px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.how-text p {
+  margin: 0 0 8px;
+}
+.how-table {
+  flex: 2 1 460px;
+  min-width: 0;
+}
+.how-table td {
+  white-space: normal;
+}
+/* On a phone the four times sit two by two instead of wrapping one alone. */
+@media (max-width: 899px) {
+  .run-ctrl .segs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .run-ctrl .seg,
+  .run-ctrl .seg + .seg {
+    border-left: 1px solid rgb(255 255 255 / 0.26);
+    border-radius: 8px;
+  }
+  .run-ctrl .seg[aria-pressed='true'] {
+    border-color: var(--ink);
+  }
 }
 
 /* 28 days in numbers */

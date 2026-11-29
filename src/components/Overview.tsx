@@ -10,6 +10,7 @@ import { Next7Days } from './Next7Days'
 import { NowTiles } from './NowTiles'
 import { Past28Days } from './Past28Days'
 import { PastNumbers } from './PastNumbers'
+import { RunVerdict } from './RunVerdict'
 import { TrackRecord } from './TrackRecord'
 import type { SecondOpinion } from './useSecondOpinion'
 import { WhyOurs } from './WhyOurs'
@@ -49,6 +50,7 @@ export function Overview({ latest, past, pastHours, layers, second, lines }: Pro
         layers={layers}
       />
       <NowTiles current={c} units={latest.current_units} today={next[0]} rainChance48={maxRainChance(next48)} verdict={second.verdict} />
+      <RunVerdict latest={latest} />
       <div className="row">
         <Next48Hours hours={next48} units={latest.hourly_units} layers={layers} />
       </div>
