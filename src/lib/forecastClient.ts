@@ -1,5 +1,13 @@
 import type { Place } from './location'
-import { isApiError, type ApiError, type CurrentField, type DailyField, type ForecastResponse, type HourlyField } from './openMeteo'
+import {
+  isApiError,
+  type ApiError,
+  type CurrentField,
+  type DailyField,
+  type DailyTimeField,
+  type ForecastResponse,
+  type HourlyField,
+} from './openMeteo'
 
 const BASE = 'https://api.open-meteo.com/v1/forecast'
 
@@ -32,6 +40,8 @@ const DAILY: Record<DailyField, true> = {
   precipitation_probability_max: true,
   weather_code: true,
 }
+// Sunrise and sunset, for the runner score's "Dark" label and the water's night.
+const DAILY_TIME: Record<DailyTimeField, true> = { sunrise: true, sunset: true }
 
 export interface ForecastQuery {
   pastDays: number
@@ -44,7 +54,7 @@ export function forecastUrl(place: Place, query: ForecastQuery): string {
     longitude: String(place.longitude),
     current: Object.keys(CURRENT).join(','),
     hourly: Object.keys(HOURLY).join(','),
-    daily: Object.keys(DAILY).join(','),
+    daily: [...Object.keys(DAILY), ...Object.keys(DAILY_TIME)].join(','),
     past_days: String(query.pastDays),
     forecast_days: String(query.forecastDays),
     timezone: 'auto',

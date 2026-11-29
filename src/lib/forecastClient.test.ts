@@ -21,7 +21,7 @@ describe('forecastUrl', () => {
     ])
     expect(p.get('daily')?.split(',')).toEqual([
       'temperature_2m_max', 'temperature_2m_min', 'wind_speed_10m_max', 'wind_gusts_10m_max',
-      'precipitation_sum', 'precipitation_probability_max', 'weather_code',
+      'precipitation_sum', 'precipitation_probability_max', 'weather_code', 'sunrise', 'sunset',
     ])
     expect(p.get('past_days')).toBe('28')
     expect(p.get('forecast_days')).toBe('7')

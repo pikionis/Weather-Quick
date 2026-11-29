@@ -35,6 +35,15 @@ describe('Open-Meteo contract on real Kos samples', () => {
     expect(forecast.current_units.wind_speed_10m).toBe('km/h')
   })
 
+  it('forecast: sunrise and sunset are local date-times on their own date', () => {
+    expect(forecast.daily_units.sunrise).toBe('iso8601')
+    forecast.daily.time.forEach((date, i) => {
+      expect(forecast.daily.sunrise[i]).toMatch(new RegExp(`^${date}T0[5-8]:\\d\\d$`))
+      expect(forecast.daily.sunset[i]).toMatch(new RegExp(`^${date}T1[6-9]:\\d\\d$`))
+    })
+    expect(forecast.daily.sunrise[29]).toBe('2026-11-26T06:59')
+  })
+
   it('multi-model forecast suffixes each variable with the model id', () => {
     for (const m of MODELS) expect(models.daily).toHaveProperty(`temperature_2m_max_${m}`)
     expect(misalignedFields(models.daily)).toEqual([])

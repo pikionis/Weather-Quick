@@ -61,14 +61,17 @@ export type DailyField =
   | 'precipitation_probability_max'
   | 'weather_code'
 
+/** Daily fields sent as a local date-time, not a number: `"2026-11-26T06:59"` (units `iso8601`). Checked on a real response, 2026-11-29. */
+export type DailyTimeField = 'sunrise' | 'sunset'
+
 /** One call: `past_days=28`, `forecast_days=7`, `timezone=auto`. */
 export interface ForecastResponse extends ResponseMeta {
   current_units: Units<CurrentField | 'interval'>
   current: { time: LocalDateTime; interval: number } & Record<CurrentField, number>
   hourly_units: Units<HourlyField>
   hourly: Series<HourlyField>
-  daily_units: Units<DailyField>
-  daily: Series<DailyField, LocalDate>
+  daily_units: Units<DailyField | DailyTimeField>
+  daily: Series<DailyField, LocalDate> & Record<DailyTimeField, LocalDateTime[]>
 }
 
 /** Model ids confirmed on a real response; an unknown id returns ApiError. */
