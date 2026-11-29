@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chop, drop, dropsPerSecond, mmPerHour, moodOf, slopes, step, surface } from './water'
+import { chop, drop, dropsPerSecond, isNight, mmPerHour, moodOf, slopes, step, surface } from './water'
 
 describe('moodOf', () => {
   it.each([
@@ -14,6 +14,23 @@ describe('moodOf', () => {
     [71, 'cloud'],
   ])('code %i is %s', (code, mood) => {
     expect(moodOf(code)).toBe(mood)
+  })
+
+  it('night wins over the sky, rain included', () => {
+    expect(moodOf(0, true)).toBe('night')
+    expect(moodOf(63, true)).toBe('night')
+  })
+})
+
+describe('isNight', () => {
+  // 26 November in Kos: sunrise 06:59, sunset 16:55 (the fixture).
+  const night = (now: string) => isNight(now, '2026-11-26T06:59', '2026-11-26T16:55')
+  it('from sunset to sunrise', () => {
+    expect(night('2026-11-26T06:58')).toBe(true)
+    expect(night('2026-11-26T06:59')).toBe(false)
+    expect(night('2026-11-26T16:54')).toBe(false)
+    expect(night('2026-11-26T16:55')).toBe(true)
+    expect(night('2026-11-26T22:45')).toBe(true)
   })
 })
 

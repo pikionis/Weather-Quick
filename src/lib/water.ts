@@ -1,13 +1,24 @@
+import type { LocalDateTime } from './openMeteo'
+
 /**
  * The water behind the dashboard: a height field that follows the wave equation on a coarse grid, and how the
  * weather of now moves it. Pure logic; the Water component turns the slopes into light.
  */
 
-/** The water's colour, from the sky of now. */
-export type Mood = 'clear' | 'cloud' | 'rain'
+/** The water's colour, from the sky of now, or night. */
+export type Mood = 'clear' | 'cloud' | 'rain' | 'night'
 
-/** WMO weather code to a mood: clear for 0 and 1; rain for drizzle, rain, showers and storms; cloud for the rest (cloud, fog, snow). */
-export function moodOf(code: number): Mood {
+/** From sunset to sunrise, by the place's local times ("2026-11-26T16:55"), which sort as strings. */
+export function isNight(now: LocalDateTime, sunrise: LocalDateTime, sunset: LocalDateTime): boolean {
+  return now < sunrise || now >= sunset
+}
+
+/**
+ * The mood: night from sunset to sunrise, whatever the sky (the rain still falls as drops). By day, from the WMO
+ * weather code: clear for 0 and 1; rain for drizzle, rain, showers and storms; cloud for the rest (cloud, fog, snow).
+ */
+export function moodOf(code: number, night = false): Mood {
+  if (night) return 'night'
   if (code <= 1) return 'clear'
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rain'
   return 'cloud'

@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import type { ForecastResponse } from '../lib/openMeteo'
-import { chop, drop, dropsPerSecond, mmPerHour, moodOf, slopes, step, surface, type Mood, type Surface } from '../lib/water'
+import { chop, drop, dropsPerSecond, isNight, mmPerHour, moodOf, slopes, step, surface, type Mood, type Surface } from '../lib/water'
 
 /** Deep, mid and light water for each mood (docs/design/water-ripples.html). */
 const PALETTE: Record<Mood, [string, string, string]> = {
   clear: ['#021a2c', '#075476', '#33b3c4'],
   cloud: ['#06131d', '#1c3b50', '#5d8799'],
   rain: ['#02070c', '#0f2533', '#3a6274'],
+  night: ['#010811', '#0a2238', '#4b84b0'],
 }
 
 interface Weather {
@@ -248,13 +249,18 @@ function start(canvas: HTMLCanvasElement, weather: { current: Weather }, first: 
 
 /**
  * The water behind the dashboard. The rain of the current reading falls on it as drops, its wind makes chop, and its
- * sky sets the colour; the pointer leaves a trail. Loaded after the page. Without WebGL, the page's gradient stays.
+ * sky sets the colour, night from sunset to sunrise; the pointer leaves a trail. Loaded after the page. Without WebGL,
+ * the page's gradient stays.
  */
-export default function Water({ current }: { current: ForecastResponse['current'] | null }) {
+export default function Water({ latest }: { latest: ForecastResponse | null }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof start>>(null)
   const weather = useRef<Weather>({ drops: 0, wind: 0 })
-  const mood = current ? moodOf(current.weather_code) : 'cloud'
+  const current = latest?.current ?? null
+  // Today's sunrise and sunset, from the daily block (local dates sort as strings).
+  const today = latest ? latest.daily.time.indexOf(current!.time.slice(0, 10)) : -1
+  const night = latest !== null && today >= 0 && isNight(current!.time, latest.daily.sunrise[today], latest.daily.sunset[today])
+  const mood = current ? moodOf(current.weather_code, night) : 'cloud'
   const drops = current ? dropsPerSecond(mmPerHour(current.precipitation, current.interval)) : 0
   const wind = current?.wind_speed_10m ?? 0
 
