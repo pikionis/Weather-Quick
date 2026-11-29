@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Footer } from './components/Footer'
 import { Instrument, InstrumentEmpty } from './components/Instrument'
 import { DEFAULT_LAYERS, DEFAULT_LINES, isNarrow, type Dashboard } from './components/layers'
@@ -8,6 +8,9 @@ import { PastWeeks } from './components/PastWeeks'
 import { Sidebar } from './components/Sidebar'
 import { useForecast } from './components/useForecast'
 import { useSecondOpinion } from './components/useSecondOpinion'
+
+// The water behind the page loads after it, so it never holds up the first paint.
+const Water = lazy(() => import('./components/Water'))
 
 /** The dashboard lives in the URL (?dashboard=instrument), so a link opens the same one. */
 const readDashboard = (): Dashboard =>
@@ -52,43 +55,49 @@ function App() {
   }
 
   return (
-    <div className={menu ? 'shell menu-open' : 'shell'}>
-      <Sidebar
-        open={menu}
-        onToggle={toggleMenu}
-        dashboard={dashboard}
-        dashboardHref={dashboardHref}
-        onDashboard={choose}
-        layers={layers}
-        onLayer={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
-        lines={lines}
-        onLine={(key) => setLines((l) => ({ ...l, [key]: !l[key] }))}
-        opinionReady={second.ready}
-        ready={latest !== null}
-      />
-      <main className="main">
-        <PageHeader
-          title={dashboard === 'overview' ? 'Overview' : 'Instrument'}
-          time={latest?.current.time ?? null}
-          status={forecast.status}
-          updatedAt={forecast.updatedAt}
-          nextAt={forecast.nextAt}
-          onMenu={toggleMenu}
-          menuButtonRef={menuButton}
+    <>
+      <Suspense fallback={null}>
+        <Water current={latest?.current ?? null} />
+      </Suspense>
+      <div className={menu ? 'shell menu-open' : 'shell'}>
+        <Sidebar
+          open={menu}
+          onToggle={toggleMenu}
+          dashboard={dashboard}
+          dashboardHref={dashboardHref}
+          onDashboard={choose}
+          layers={layers}
+          onLayer={(key) => setLayers((l) => ({ ...l, [key]: !l[key] }))}
+          lines={lines}
+          onLine={(key) => setLines((l) => ({ ...l, [key]: !l[key] }))}
+          opinionReady={second.ready}
+          ready={latest !== null}
         />
-        {!latest ? (
-          <InstrumentEmpty error={forecast.error} onRetry={forecast.retry} />
-        ) : dashboard === 'overview' ? (
-          <Overview latest={latest} past={forecast.past} pastHours={forecast.pastHours} layers={layers} second={second} lines={lines} />
-        ) : (
-          <>
-            <Instrument latest={latest} showDew={layers.dew} second={second} />
-            {forecast.past.length > 0 && <PastWeeks days={forecast.past} units={latest.daily_units} />}
-          </>
-        )}
-        <Footer />
-      </main>
-    </div>
+        <main className="main">
+          <PageHeader
+            title={dashboard === 'overview' ? 'Overview' : 'Instrument'}
+            time={latest?.current.time ?? null}
+            status={forecast.status}
+            updatedAt={forecast.updatedAt}
+            nextAt={forecast.nextAt}
+            onMenu={toggleMenu}
+            menuButtonRef={menuButton}
+          />
+          {!latest ? (
+            <InstrumentEmpty error={forecast.error} onRetry={forecast.retry} />
+          ) : dashboard === 'overview' ? (
+            <Overview latest={latest} past={forecast.past} pastHours={forecast.pastHours} layers={layers} second={second} lines={lines} />
+          ) : (
+            <>
+              <Instrument latest={latest} showDew={layers.dew} second={second} />
+              {forecast.past.length > 0 && <PastWeeks days={forecast.past} units={latest.daily_units} />}
+            </>
+          )}
+          {/* Shown once the first reading has answered, so it never jumps down the page when the dashboard appears. */}
+          {(latest || forecast.error) && <Footer />}
+        </main>
+      </div>
+    </>
   )
 }
 

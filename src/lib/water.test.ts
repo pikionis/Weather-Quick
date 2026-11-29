@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { chop, drop, dropsPerSecond, mmPerHour, moodOf, slopes, step, surface } from './water'
+
+describe('moodOf', () => {
+  it.each([
+    [0, 'clear'],
+    [1, 'clear'],
+    [2, 'cloud'],
+    [3, 'cloud'],
+    [45, 'cloud'],
+    [61, 'rain'],
+    [81, 'rain'],
+    [95, 'rain'],
+    [71, 'cloud'],
+  ])('code %i is %s', (code, mood) => {
+    expect(moodOf(code)).toBe(mood)
+  })
+})
+
+describe('rain and wind', () => {
+  it('rain over a 15-minute reading as mm an hour', () => {
+    expect(mmPerHour(0.2, 900)).toBeCloseTo(0.8)
+    expect(mmPerHour(1, 0)).toBe(0)
+  })
+
+  it('drops: none when dry, more with more rain, at most 30 a second', () => {
+    expect(dropsPerSecond(0)).toBe(0)
+    expect(dropsPerSecond(0.5)).toBeCloseTo(5.66, 1)
+    expect(dropsPerSecond(7.6)).toBeCloseTo(22.05, 1)
+    expect(dropsPerSecond(2.5)).toBeGreaterThan(dropsPerSecond(0.5))
+    expect(dropsPerSecond(100)).toBe(30)
+  })
+
+  it('chop: none in calm air, more and deeper with more wind', () => {
+    expect(chop(1)).toEqual({ perFrame: 0, strength: 0 })
+    expect(chop(24).perFrame).toBe(4)
+    expect(chop(40).strength).toBeGreaterThan(chop(10).strength)
+  })
+})
+
+describe('the surface', () => {
+  const sum = (a: Float32Array) => a.reduce((t, v) => t + v * v, 0)
+
+  it('a drop is a dent, deepest at its centre and nothing beyond its radius', () => {
+    const s = surface(21, 21)
+    drop(s, 10, 10, 3, 2)
+    expect(s.cur[10 * 21 + 10]).toBeCloseTo(-2)
+    expect(s.cur[10 * 21 + 11]).toBeLessThan(0)
+    expect(s.cur[10 * 21 + 11]).toBeGreaterThan(-2)
+    expect(s.cur[10 * 21 + 14]).toBe(0)
+    expect(s.cur[10 * 21 + 9]).toBeCloseTo(s.cur[10 * 21 + 11])
+  })
+
+  it('never touches the border', () => {
+    const s = surface(10, 10)
+    drop(s, 0, 0, 4, 5)
+    expect(s.cur[0]).toBe(0)
+    expect(s.cur[1]).toBe(0)
+    expect(s.cur[11]).not.toBe(0)
+  })
+
+  it('a ring travels one cell a step, and fades', () => {
+    const s = surface(61, 61)
+    drop(s, 30, 30, 1, 4)
+    const at = (i: number) => s.cur[30 * 61 + i]
+    for (let n = 0; n < 10; n++) step(s)
+    expect(at(30 + 10)).not.toBe(0) // reached 10 cells out
+    expect(at(30 + 12)).toBe(0) // not yet 12
+    const early = sum(s.cur)
+    for (let n = 0; n < 300; n++) step(s)
+    expect(sum(s.cur)).toBeLessThan(early)
+  })
+
+  it('slopes: 128 when flat, opposite sides of a dent lean opposite ways', () => {
+    const s = surface(9, 9)
+    const out = new Uint8Array(9 * 9 * 4)
+    slopes(s, out)
+    expect([...out.slice(0, 4)]).toEqual([128, 128, 128, 255])
+    drop(s, 4, 4, 2, 1)
+    slopes(s, out)
+    const r = (i: number, j: number) => out[(j * 9 + i) * 4]
+    expect(r(3, 4)).toBeGreaterThan(128)
+    expect(r(5, 4)).toBeLessThan(128)
+  })
+})

@@ -1,63 +1,68 @@
 /*
- * Weather Quick, dashboard v2 (docs/ui-design.md). Light only; the menu is dark.
- * Colours from the mockup; the rain bars are darker than the mockup's so they reach 3:1 on white.
+ * Weather Quick in the water design (docs/design/water-ripples.html), chosen by Petros on 2026-11-29.
+ * Dark only: the water fills the page and every box is dark glass on top. All text sits on glass, which is dark
+ * enough to keep AA contrast whatever the water does under it. The chart colours pass the dataviz validator on
+ * the glass (NOTES.md, "Water design").
  */
 :root {
-  --bg: #f3f5f7;
-  --card: #ffffff;
-  --border: #dce2e8;
-  --row: #e7ecf0;
-  --grid: #e4e9ee;
-  --ink: #14202b;
-  --muted: #4a5663;
-  --accent: #1f5fa0;
-  --live: #2e8b57;
-  --forecast-tint: rgb(31 95 160 / 0.06);
+  --bg: #04121e;
+  --card: rgb(9 26 40 / 0.66);
+  --card-solid: #0c2232;
+  --glass-blur: blur(14px) saturate(140%);
+  --glass-shadow: 0 12px 40px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --border: rgb(255 255 255 / 0.14);
+  --row: rgb(255 255 255 / 0.08);
+  --grid: rgb(255 255 255 / 0.09);
+  --ink: #eaf4fb;
+  --muted: #a9bccb;
+  --accent: #8cc4ff;
+  --live: #4cc38a;
+  --forecast-tint: rgb(140 196 255 / 0.07);
 
-  /* Layers on white */
-  --temp: #b4501a;
-  --min: #2e6db4;
-  --dew: #6a4c9c;
-  --wind: #1b7a72;
-  --rain: #5f8db8;
-  --source: #5c6670;
-  /* The second opinion (docs/design/): ours against the source, ΔE 16.5 in the dataviz validator */
-  --ours: #0b6fd6;
-  --ours-tint: #eaf1f8;
-  --ours-edge: #c5d7ea;
+  /* Layers on the dark glass */
+  --temp: #db8833;
+  --min: #5b9ddf;
+  --dew: #a57cd2;
+  --wind: #2baea1;
+  --rain: #4d9cc7;
+  --source: #8c97a3;
+  /* The second opinion: ours against the source, ΔE 15.8 on dark in the dataviz validator */
+  --ours: #3a8bf5;
+  --ours-solid: #0b6fd6;
+  --ours-tint: rgb(58 139 245 / 0.16);
+  --ours-edge: rgb(58 139 245 / 0.45);
 
-  /* The dark menu */
-  --side: #14202b;
-  --side-2: #1d2c3a;
-  --side-on: #2a3e51;
+  /* The menu: darker glass, the same colours as the charts */
+  --side: rgb(5 16 26 / 0.8);
+  --side-2: rgb(255 255 255 / 0.06);
+  --side-on: rgb(255 255 255 / 0.13);
   --side-text: #eef2f6;
   --side-muted: #aebbc8;
-  --temp-menu: #e08a5a;
-  --dew-menu: #b49be0;
-  --wind-menu: #5fc2b8;
-  --rain-menu: #9db8d3;
-  /* The design's #3d8ee6 failed the validator next to this grey on the menu (ΔE 13.6, under 15); #3a8bf5 passes (15.8). */
-  --source-menu: #8c97a3;
-  --ours-menu: #3a8bf5;
+  --temp-menu: var(--temp);
+  --dew-menu: var(--dew);
+  --wind-menu: var(--wind);
+  --rain-menu: var(--rain);
+  --source-menu: var(--source);
+  --ours-menu: var(--ours);
 
-  /* The live scene */
+  /* The live scene keeps its daylight picture */
   --sky-top: #b7cde2;
   --sky-bottom: #e6eef6;
   --sea: #9fc0db;
 
   /* The instrument dashboard */
   --paper: var(--bg);
-  --panel: var(--card);
+  --panel: var(--card-solid);
   --rule: var(--border);
-  --ink-soft: oklch(64% 0.02 255);
-  --signal: oklch(63% 0.19 38);
-  --signal-text: oklch(52% 0.18 38);
-  --signal-tint: oklch(95.5% 0.025 55);
-  --range: oklch(56% 0.07 250);
+  --ink-soft: #8ea3b5;
+  --signal: #f05653;
+  --signal-text: #ff8a7a;
+  --signal-tint: rgb(240 86 83 / 0.14);
+  --range: #6f8fae;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  color-scheme: light;
+  color-scheme: dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.45;
@@ -66,15 +71,24 @@
   background: var(--bg);
 }
 
+/* Until the water loads, and without WebGL, a still gradient of the same sea. */
 body {
   margin: 0;
-  background: var(--bg);
+  background: radial-gradient(120% 90% at 70% 10%, #12405a, #06131d 55%, #02070c) fixed var(--bg);
+}
+.water {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 a {
   color: var(--accent);
 }
 a:hover {
-  color: #14466f;
+  color: #b5dafe;
 }
 :focus-visible {
   outline: 2px solid #6fa8e0;
@@ -96,6 +110,8 @@ a:hover {
 
 /* Shell: the menu on the left, the dashboard on the right */
 .shell {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   min-height: 100vh;
@@ -123,6 +139,9 @@ a:hover {
   flex-direction: column;
   gap: 22px;
   background: var(--side);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--border);
   color: var(--side-text);
 }
 .sidebar.rail {
@@ -244,7 +263,7 @@ a:hover {
 .tog[aria-pressed='true'] {
   background: var(--side-text);
   border-color: var(--side-text);
-  color: var(--side);
+  color: #0b1824;
   font-weight: 600;
 }
 .tog:disabled,
@@ -361,6 +380,16 @@ a:hover {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
+  padding: 16px 20px;
+}
+.page-head,
+.foot {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 .page-head p {
   margin: 0;
@@ -426,7 +455,10 @@ a:hover {
   gap: 12px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   scroll-margin-top: 16px;
 }
 .card-head {
@@ -490,8 +522,8 @@ a:hover {
 .seg {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #8c97a3;
-  background: #ffffff;
+  border: 1px solid rgb(255 255 255 / 0.26);
+  background: rgb(255 255 255 / 0.04);
   color: var(--ink);
   font: inherit;
   font-size: 14px;
@@ -509,7 +541,7 @@ a:hover {
 .seg[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);
-  color: #ffffff;
+  color: #0b1824;
 }
 
 /* Now tiles */
@@ -529,7 +561,10 @@ a:hover {
   padding: 16px 18px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 .tile p {
   margin: 0;
@@ -587,7 +622,7 @@ a:hover {
 .pill-ours {
   padding: 3px 11px;
   border: 0;
-  background: var(--ours);
+  background: var(--ours-solid);
   color: #ffffff;
 }
 .so-headline {
@@ -654,7 +689,7 @@ a:hover {
   margin: -7px 0 0 -7px;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: var(--card);
+  background: var(--card-solid);
 }
 .trange-labels {
   display: flex;
@@ -747,7 +782,7 @@ a:hover {
 .map-label {
   font-size: 24px;
   font-weight: 700;
-  fill: var(--ink);
+  fill: #14202b;
   paint-order: stroke;
   stroke: rgb(255 255 255 / 0.9);
   stroke-width: 5px;
@@ -761,7 +796,8 @@ a:hover {
   margin: 0;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.88);
+  background: rgb(4 18 30 / 0.78);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 500;
 }
@@ -790,11 +826,11 @@ a:hover {
 .play {
   border: 1px solid var(--ink);
   background: var(--ink);
-  color: #ffffff;
+  color: #0b1824;
 }
 .ghost {
-  border: 1px solid #8c97a3;
-  background: #ffffff;
+  border: 1px solid rgb(255 255 255 / 0.26);
+  background: rgb(255 255 255 / 0.04);
   color: var(--ink);
 }
 .ghost:disabled {
@@ -842,11 +878,26 @@ a:hover {
 }
 .tip {
   padding: 8px 10px;
-  background: var(--card);
+  background: var(--card-solid);
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 13px;
-  box-shadow: 0 2px 8px rgb(20 32 43 / 0.08);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+/* Recharts draws its own tooltip box in white and a grey cursor; on dark glass they follow the theme. */
+.recharts-default-tooltip {
+  background: var(--card-solid) !important;
+  border-color: var(--border) !important;
+  color: var(--ink);
+}
+.recharts-tooltip-label {
+  color: var(--ink);
+}
+.recharts-rectangle.recharts-tooltip-cursor {
+  fill: rgb(255 255 255 / 0.07);
+}
+.recharts-curve.recharts-tooltip-cursor {
+  stroke: rgb(255 255 255 / 0.3);
 }
 .tip p {
   margin: 0;
@@ -891,7 +942,7 @@ a:hover {
 .why .truth {
   padding: 12px 14px;
   border-radius: 8px;
-  background: var(--bg);
+  background: rgb(255 255 255 / 0.06);
 }
 
 /* Next 7 days: chart and table side by side */
@@ -1000,6 +1051,7 @@ tbody th {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
+  padding: 12px 18px;
   font-size: 13px;
   color: var(--muted);
 }
@@ -1011,9 +1063,12 @@ tbody th {
 .instrument {
   display: grid;
   grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
-  background: var(--panel);
+  background: var(--card);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 16px;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   scroll-margin-top: 16px;
 }
 .readout {
@@ -1115,7 +1170,7 @@ tbody th {
 }
 .back:hover {
   background: var(--ink);
-  color: var(--panel);
+  color: #0b1824;
 }
 .readout-opinion {
   margin-top: 4px;
@@ -1265,7 +1320,10 @@ tbody th {
   padding: 20px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   scroll-margin-top: 16px;
 }
 .section-head {
@@ -1331,6 +1389,7 @@ details summary {
     z-index: 20;
     width: min(300px, 86vw);
     height: auto;
+    background: rgb(5 16 26 / 0.94);
     animation: drawer-in 220ms var(--ease);
   }
   .sidebar.rail {
@@ -1350,9 +1409,9 @@ details summary {
     order: -1;
     min-height: 44px;
     padding: 0 14px;
-    border: 1px solid #8c97a3;
+    border: 1px solid rgb(255 255 255 / 0.26);
     border-radius: 8px;
-    background: #ffffff;
+    background: rgb(255 255 255 / 0.06);
     color: var(--ink);
     font: inherit;
     font-size: 14px;
