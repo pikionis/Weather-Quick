@@ -3,7 +3,7 @@ import { dateLabel, type Day } from '../lib/days'
 import type { ForecastResponse } from '../lib/openMeteo'
 import type { Layers } from './layers'
 import { Section } from './Section'
-import { ChartFallback } from './Swatches'
+import { ChartFallback, WhenNear } from './Swatches'
 
 const Past28Charts = lazy(() => import('./Past28Charts'))
 
@@ -27,9 +27,11 @@ export function Past28Days({ days, units, layers }: Props) {
       {days.length === 0 ? (
         <p className="empty">The forecast came back without past days.</p>
       ) : anyLayer ? (
-        <Suspense fallback={<ChartFallback height={300} />}>
+        <WhenNear height={300}>
+<Suspense fallback={<ChartFallback height={300} />}>
           <Past28Charts days={days} units={units} layers={layers} />
         </Suspense>
+</WhenNear>
       ) : (
         <p className="empty">Temperature, rain, wind and gusts are off. Turn one on in the menu.</p>
       )}

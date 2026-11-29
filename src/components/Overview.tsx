@@ -22,10 +22,12 @@ interface Props {
   layers: Layers
   second: SecondOpinion
   lines: Lines
+  /** The page has loaded: the live scene's water may start. */
+  motion: boolean
 }
 
 /** The main dashboard: the live scene, now, the next 48 hours, the next 7 days with the second opinion, the past 28. */
-export function Overview({ latest, past, pastHours, layers, second, lines }: Props) {
+export function Overview({ latest, past, pastHours, layers, second, lines, motion }: Props) {
   const c = latest.current
   const today = todayOf(c)
   const latestHours = toHours(latest.hourly)
@@ -48,6 +50,7 @@ export function Overview({ latest, past, pastHours, layers, second, lines }: Pro
         units={latest.hourly_units}
         dailyUnits={latest.daily_units}
         layers={layers}
+        motion={motion}
       />
       <NowTiles current={c} units={latest.current_units} today={next[0]} rainChance48={maxRainChance(next48)} verdict={second.verdict} />
       <RunVerdict latest={latest} />

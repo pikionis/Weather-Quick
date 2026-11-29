@@ -21,7 +21,8 @@ export function lastKnownDate(target: LocalDate, lead: LeadDay): LocalDate {
  * `null` until a full window exists.
  */
 export function biasFor(errors: ErrorDay[], target: LocalDate, lead: LeadDay, window = BIAS_WINDOW_DAYS): number | null {
-  const known = errors.filter((e) => e.date <= lastKnownDate(target, lead))
+  const cutoff = lastKnownDate(target, lead)
+  const known = errors.filter((e) => e.date <= cutoff)
   if (known.length < window) return null
   const used = known.slice(-window)
   return used.reduce((sum, e) => sum + e.error, 0) / used.length

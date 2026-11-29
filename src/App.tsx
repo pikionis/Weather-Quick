@@ -6,10 +6,12 @@ import { Overview } from './components/Overview'
 import { PageHeader } from './components/PageHeader'
 import { PastWeeks } from './components/PastWeeks'
 import { Sidebar } from './components/Sidebar'
+import { useIdleAfter } from './components/useIdleAfter'
 import { useForecast } from './components/useForecast'
 import { useSecondOpinion } from './components/useSecondOpinion'
+import { WaterSwitch } from './components/WaterSwitch'
 
-// The water behind the page loads after it, so it never holds up the first paint.
+// The water behind the page starts once the readings are in and the browser is idle, so it never competes with them.
 const Water = lazy(() => import('./components/Water'))
 
 /** The dashboard lives in the URL (?dashboard=instrument), so a link opens the same one. */
@@ -33,6 +35,7 @@ function App() {
   const [lines, setLines] = useState(DEFAULT_LINES)
   const [dashboard, setDashboard] = useState<Dashboard>(readDashboard)
   const menuButton = useRef<HTMLButtonElement>(null)
+  const waterOn = useIdleAfter((latest !== null && second.state.kind !== 'loading') || forecast.status === 'error')
 
   useEffect(() => {
     const onBack = () => setDashboard(readDashboard())
@@ -56,9 +59,12 @@ function App() {
 
   return (
     <>
-      <Suspense fallback={null}>
-        <Water latest={latest} />
-      </Suspense>
+      {waterOn && (
+        <Suspense fallback={null}>
+          <Water latest={latest} />
+        </Suspense>
+      )}
+      <WaterSwitch />
       <div className={menu ? 'shell menu-open' : 'shell'}>
         <Sidebar
           open={menu}
@@ -86,7 +92,7 @@ function App() {
           {!latest ? (
             <InstrumentEmpty error={forecast.error} onRetry={forecast.retry} />
           ) : dashboard === 'overview' ? (
-            <Overview latest={latest} past={forecast.past} pastHours={forecast.pastHours} layers={layers} second={second} lines={lines} />
+            <Overview latest={latest} past={forecast.past} pastHours={forecast.pastHours} layers={layers} second={second} lines={lines} motion={waterOn} />
           ) : (
             <>
               <Instrument latest={latest} showDew={layers.dew} second={second} />

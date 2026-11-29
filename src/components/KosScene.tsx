@@ -5,6 +5,7 @@ import type { Mood } from '../lib/water'
 import { MAP, mapPoint } from './kosMap'
 import type { Layers } from './layers'
 import { createWaterGl, grain, PALETTE, type WaterGl } from './waterGl'
+import { waterDpr } from './waterPreview'
 
 export interface Moment {
   temp: number
@@ -21,6 +22,8 @@ interface Props {
   layers: Layers
   /** "11 km/h from E, gusts 21 · 0.0 mm/h, dry · 18.7 °C", shown on glass at the bottom. */
   reading: string
+  /** The sea and the air start only once this is true: after the page has loaded. The land shows from the start. */
+  motion: boolean
 }
 
 const KOS_AT = mapPoint(KOS.longitude, KOS.latitude)
@@ -31,7 +34,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * reflect from; dark land with a lit coastline; wind as swaying lines; rain as streaks that ring the sea; the
  * temperature as a glow around Kos. One reading covers the frame. Stops when off screen.
  */
-export default function KosScene({ moment, layers, reading }: Props) {
+export default function KosScene({ moment, layers, reading, motion }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const waterCanvas = useRef<HTMLCanvasElement>(null)
   const airCanvas = useRef<HTMLCanvasElement>(null)
@@ -68,11 +71,12 @@ export default function KosScene({ moment, layers, reading }: Props) {
     const wc = waterCanvas.current
     const ac = airCanvas.current
     const el = box.current
-    if (!wc || !ac || !el) return
+    if (!motion || !wc || !ac || !el) return
     const land = new Path2D(MAP.land)
     const reduce = reducedMotion()
     const engine = createWaterGl(wc, mood, {
       cell: (w) => (w < 700 ? 4 : 3),
+      dpr: waterDpr().scene,
       paint: (c, w, h, m, dpr) => paintSea(c, w, h, m, dpr, frameRef.current, land),
       wall: (gw, gh, cell) => landCells(gw, gh, cell, frameRef.current, land),
     })
@@ -80,7 +84,7 @@ export default function KosScene({ moment, layers, reading }: Props) {
     if (!engine) wc.hidden = true
 
     const air = ac.getContext('2d')
-    const dpr = Math.min(2, window.devicePixelRatio || 1)
+    const dpr = waterDpr().scene ?? Math.min(2, window.devicePixelRatio || 1)
     let lines: Line[] = []
     let streaks: { x: number; y: number; age: number }[] = []
     let visible = true
@@ -153,9 +157,9 @@ export default function KosScene({ moment, layers, reading }: Props) {
       wc.removeEventListener('webglcontextlost', onLost)
       water.current = null
     }
-    // The engine starts once; the moment and the mood reach it through refs and setMood.
+    // The engine starts once, when motion comes; the moment and the mood reach it through refs and setMood.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [motion])
 
   useEffect(() => {
     water.current?.setMood(mood)

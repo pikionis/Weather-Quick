@@ -4,7 +4,7 @@ import type { Hour } from '../lib/hours'
 import type { ForecastResponse } from '../lib/openMeteo'
 import type { Layers } from './layers'
 import { Section } from './Section'
-import { ChartFallback } from './Swatches'
+import { ChartFallback, WhenNear } from './Swatches'
 
 const Next48Charts = lazy(() => import('./Next48Charts'))
 
@@ -32,9 +32,11 @@ export function Next48Hours({ hours, units, layers }: Props) {
       {hours.length === 0 ? (
         <p className="empty">The forecast came back without the next hours.</p>
       ) : anyLayer ? (
-        <Suspense fallback={<ChartFallback height={260} />}>
+        <WhenNear height={260}>
+<Suspense fallback={<ChartFallback height={260} />}>
           <Next48Charts hours={hours} units={units} layers={layers} />
         </Suspense>
+</WhenNear>
       ) : (
         <p className="empty">Every layer is off. Turn one on in the menu.</p>
       )}

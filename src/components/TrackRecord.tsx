@@ -3,7 +3,7 @@ import { HISTORY_DAYS, trackSentence } from '../lib/correction/summary'
 import { dateLabel } from '../lib/days'
 import type { Metric } from './Next7Days'
 import { Section } from './Section'
-import { ChartFallback } from './Swatches'
+import { ChartFallback, WhenNear } from './Swatches'
 import type { SecondOpinion } from './useSecondOpinion'
 
 const TrackChart = lazy(() => import('./TrackChart'))
@@ -50,9 +50,11 @@ export function TrackRecord({ second }: { second: SecondOpinion }) {
       ) : (
         <>
           {view === 'chart' ? (
-            <Suspense fallback={<ChartFallback height={200} />}>
+            <WhenNear height={200}>
+<Suspense fallback={<ChartFallback height={200} />}>
               <TrackChart rows={rows} metric={metric} />
             </Suspense>
+</WhenNear>
           ) : (
             <div className="table-wrap">
               <table>

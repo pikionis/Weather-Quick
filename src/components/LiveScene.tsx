@@ -25,6 +25,8 @@ interface Props {
   units: ForecastResponse['hourly_units']
   dailyUnits: ForecastResponse['daily_units']
   layers: Layers
+  /** The scene's sea and air may start: the page has loaded. */
+  motion: boolean
 }
 
 const RAIN_WORD: Record<RainLevel, string> = { dry: 'dry', light: 'light rain', moderate: 'moderate rain', heavy: 'heavy rain' }
@@ -35,7 +37,7 @@ const RAIN_WORD: Record<RainLevel, string> = { dry: 'dry', light: 'light rain', 
  * the chosen measure day by day: the past and the forecast. Open-Meteo gives one reading for the Kos grid cell, so
  * the whole frame moves alike.
  */
-export function LiveScene({ hours, now, current: c, days, today, units: u, dailyUnits, layers }: Props) {
+export function LiveScene({ hours, now, current: c, days, today, units: u, dailyUnits, layers, motion }: Props) {
   const [index, setIndex] = useState(now)
   const [playing, setPlaying] = useState(false)
   const [measure, setMeasure] = useState<Measure>('wind')
@@ -94,7 +96,7 @@ export function LiveScene({ hours, now, current: c, days, today, units: u, daily
       </div>
 
       <Suspense fallback={<div className="scene" />}>
-        <KosScene moment={m} layers={layers} reading={reading} />
+        <KosScene moment={m} layers={layers} reading={reading} motion={motion} />
       </Suspense>
 
       <div className="scene-controls">
