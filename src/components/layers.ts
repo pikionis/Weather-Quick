@@ -39,6 +39,7 @@ export const VIEWS: Record<Dashboard, View[]> = {
   overview: [
     { id: 'live', label: 'Live over Kos' },
     { id: 'overview', label: 'Right now' },
+    { id: 'run', label: 'Best days to run' },
     { id: 'next48', label: 'Next 48 hours' },
     { id: 'next7', label: 'Next 7 days' },
     { id: 'track', label: 'Track record' },
