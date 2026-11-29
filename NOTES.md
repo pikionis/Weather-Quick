@@ -6,7 +6,7 @@ Working notes for the reviewers: what we chose, what we assumed and why. Written
 
 - **Place:** Kos town, Greece (36.893 N, 27.288 E, Europe/Athens). Open-Meteo snaps it to the grid cell at 36.875 N, 27.324 E, elevation 11 m: a coastal cell, about 3 km east of town. Kos is the fixed default. If search makes it in, every result shows country and region (`country`, `admin1`) so that Kos is not confused with other places called "Kos".
 - **Base:** weather now, the past 28 days and the next 7 days, from one Forecast API call (`past_days=28`, `forecast_days=7`, `timezone=auto`). Current conditions and the forecast refresh every 10 minutes; history and the backtest load once per page load.
-- **Extension:** the *second opinion*. Our corrected forecast next to the source, with the gap and our confidence. See `docs/adr/0002-bias-correction.md`.
+- **Extension:** our choice from the brief is the *second opinion*: our corrected forecast next to the source, with the gap and our confidence. See `docs/adr/0002-bias-correction.md`. The runner score (the brief's option A, "Best days to run") came on top of it in step 6b, at Petros's request.
 - **Stack:** Vite + React + TypeScript, static site on Vercel, no backend. Open-Meteo is keyless, so no key exists to leak. See `docs/adr/0001-static-vite-no-backend.md`.
 
 ## How we work
@@ -26,7 +26,7 @@ Working notes for the reviewers: what we chose, what we assumed and why. Written
 ## Proposals rejected
 
 - **Next.js with a server route in front of Open-Meteo** (proposed by the AI in planning). Chosen instead: a static Vite site with no backend. Why: nothing to run or secure, fewer moving parts in 6 hours. Cost: no shared cache, and score-change notifications will need a serverless function later.
-- **Runner score (the "verdict")** as the extension. Chosen instead: the second opinion. It moves to the roadmap.
+- **Runner score (the "verdict")** as the extension. Chosen instead: the second opinion. It moved to the roadmap, and was then built on top in step 6b.
 - **Laravel with an AI SDK**, after a 2020 Laravel News article on `vemcogroup/laravel-weather`. Chosen instead: stay on the static Vite site. Why: that package wraps Dark Sky and weatherstack, which are keyed providers, and Dark Sky no longer accepts sign-ups. Open-Meteo needs no backend. A PHP host plus an LLM key would cost 2 to 3 of the remaining ~4:50 hours. An AI-written explanation could come later as a serverless function.
 - **Dropping `hourly` from the base Forecast call** (proposed by the AI before step 4: 44 KB to 2.6 KB, request weight 5.5 to 3.75). Chosen instead: keep it. Why: the contract is already merged, and the change would touch the brief, the type, the fixture and the tests for no visible gain. If nothing uses `hourly` after step 6, it goes then. (The instrument now uses it.)
 - **Decision rule without a margin** (the first draft of `docs/architecture.md`: the correction wins whenever its MAE is lower). Chosen instead: it wins only if it is at least 0.1 °C better. Why: otherwise the badge can say "0.0 °C better".
@@ -224,6 +224,41 @@ This is what step 6 will show in Next 7 days, from `correctedForecast` with the 
   - With the current reading turned to rain in the browser, the water darkens and drops fall.
   - **CSP:** the build with the `vercel.json` headers gave 0 violations over both dashboards and the phone width; the control request was caught.
 
+## Step 6b: Best days to run (2026-11-29)
+
+- **What the page shows.** A box under the Now row and a View for it in the menu, as in `docs/design/run-verdict.dc.html`, in the dark glass:
+  - "When do you run?": Morning 07–10, Midday 11–15, Evening 16–20 or Any time 07–20;
+  - the best one or two Good days, the best run, and the day to avoid (the worst Poor day) or the weakest;
+  - one card a day: band with icon and word, score, bar, best run, "Dark" when it falls outside daylight, chips and one sentence;
+  - "How we score", with the design's table.
+- **The rules are the design's**, in `src/lib/runScore.ts`. The design does not say how the two hours make one score, so the rule was found from its 24 cards (6 days × 4 windows, computed from the fixture): **the mean of the two hours, the earlier run on a tie**. It gives all 24 scores and all 24 runs; the worse of the two hours gives 12 scores, a floored mean 17.
+- **The words come from the same 24 cards.** The run's rain chance, wind, gusts and dew point are the worse of its two hours, and its temperature is their mean.
+  - Rain: "No rain" up to 20%, "possible" up to 50%, "likely" above.
+  - Wind: "light" up to 15 km/h, "breezy" up to 30, "windy" above. Gusts are named above 40.
+  - Dew point: "a little humid" above 12 °C, "humid" from 14.
+  - Temperature: "Cool" up to 16 °C, "Mild" above.
+  - The design rounded half to even (16.5 °C reads 16), so the code does too, and every sentence matches.
+- **Our own words, where the design has no case:** "Cold" under 8 °C, "Warm" above 22, "Hot" above 28, "Very humid" above a 16 °C dew point. Rain over 0.5 mm is never "No rain", whatever the chance.
+- **Dark.** An hour is dark when its middle is before sunrise or after sunset, and a run is "Dark" if one of its hours is. On 1 December, with sunrise at 07:04, 07:00–09:00 is not dark. In late November every Evening run is (sunset about 16:55), and the score stays the same.
+- **Today** counts only the runs that have not started. At 22:45 nothing is left, so the fixture shows the six days after it, as the design does.
+- **Sunrise and sunset**, the shared type change Petros approved. A real response on 2026-11-29 gave them as local date-times (`"2026-11-26T06:59"`, units `iso8601`), so they have their own type next to the numeric daily fields. The full Forecast request now weighs 6.0 calls instead of 5.5. The fixture of 25 November got the real sunrise and sunset of its 35 days, from the same cell and offset; nothing else in it changed.
+- **Band colours on the dark glass**, used for nothing else:
+
+  | Band | Bar | Text |
+  | --- | --- | --- |
+  | Good | `#3fbf7f` | `#7fdca5` |
+  | OK | `#e0a23a` | `#f2c060` |
+  | Poor | `#e8605f` | `#ff9a9a` |
+
+  - On its pill, each text has 4.6:1 or more; each bar has 3.1:1 or more on the glass, so the bar has no grey track, only a hairline.
+  - Green and red sit close for deutan vision (ΔE 5.6): no green and red at the same lightness got further apart. So the band never rests on colour: every pill has an icon (✓, –, ✕) and a word, and the score is a number.
+- **The water got its night**, which the water design left for this step: from sunset to sunrise, in the concept's night colours, whatever the sky; the rain still falls.
+- **Checked:**
+  - 167 tests, lint, `tsc -b` and the build pass. Petros's two checks are tests: Thursday 26, Morning: 100 at 07:00–09:00; Monday 30, Morning: 44 with rain likely (68%). So are the other 22 cards: score, run, chips and sentence.
+  - The first load is 92.1 KB gzip (89.6 before).
+  - In headless Chrome, at 1440 and 390 px, with the fixture and live: every card matches. Evening shows "Dark", and the 22:45 fixture shows the night water. Live at 12:18 in Kos, today's best run was 16:00–18:00, "Dark".
+  - CSP: 0 violations over both dashboards and the phone width, with 15 clicks on the Overview; the control request was caught. CLS 0; slowest click 48 ms.
+
 ## Designs for the second opinion and the runner verdict (2026-11-26)
 
 - `docs/design/` holds three artboards from the Claude Design canvas: the second opinion filled in (step 6), the four states of its Now tile, and the runner verdict. Its README says what each file shows and what was decided.
@@ -297,7 +332,9 @@ This is what step 6 will show in Next 7 days, from `correctedForecast` with the 
 - **A comment in `openMeteo.ts`** still says the Previous Runs sample has lead days 1, 3 and 7. It is a shared type, so it waits for an OK.
 - **A missing ERA5 day stretches the bias window** one day further back: the bias takes the latest 21 days that have both values, never fewer. The fixtures have no such gap.
 - **No light mode.** The water design is dark only (`color-scheme: dark`).
-- **The water has no night yet.** Its colour follows the weather code only; sunrise and sunset come with step 6b.
+- **The runner score uses the source's temperature**, not our correction, and the source's hours for everything else. Our correction is per day, not per hour.
+- **The runner score's words beyond the design** ("Cold", "Warm", "Hot", "Very humid") are our own limits, not checked with a runner.
+- **"Dark" is a rule of thumb**: an hour's middle against sunrise and sunset. Twilight, a full moon or street lights do not count.
 - **The live scene keeps its daylight colours**, a light picture inside a dark box.
 - **The water follows the current reading** (rain over the last 15 minutes), the live scene follows the hour. For a few minutes they can disagree on rain.
 - **Slow clicks on a slow phone.** With the CPU 4× slower, some clicks take about 375 ms on `main` already, over the 200 ms INP target: switching a chart re-renders Recharts. The water adds about 25 ms. Not fixed here.
@@ -317,5 +354,5 @@ Open-Meteo data is CC BY 4.0. The footer says "Weather data by Open-Meteo.com" w
 
 To be written at the end, in order, with what each step needs. Current order:
 
-1. Runner score (the "verdict") per day, with the best two-hour window.
-2. Alerts when the score of a planned day changes. Needs a serverless function, a cron and storage.
+1. Alerts when the runner score of a planned day changes. Needs a serverless function, a cron and storage.
+2. The runner score on our corrected temperature where ours wins. Needs an hourly correction, or the daily one spread over the hours.
