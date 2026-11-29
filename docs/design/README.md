@@ -8,6 +8,7 @@ These are the source files of three artboards from the Claude Design canvas "Wea
 | `second-opinion-states.dc.html` | Second opinion tile · states | 6 | The Now tile in its four states: ours wins, the source wins, data missing, too few days |
 | `run-verdict.dc.html` | Best days to run · verdict | 6b | The runner verdict: the best days, one card per day, the "When do you run?" choice and "How we score" |
 | `water-ripples.html` | (not on the canvas) | water design | The look Petros chose on 2026-11-29: water over the whole page, ripples from rain, wind and the pointer, dark glass panels. A plain page: open it in a browser. Its data is the 25 November sample. |
+| `live-scene.html` | (not on the canvas) | live scene | The "Live over Kos" scene Petros chose on 2026-11-29: the same water seen from above, dark land with a lit coastline, wind as swaying lines, rain with rings, the warmth around Kos. A plain page: open it in a browser. Live data, or the 25 November sample offline. |
 
 ## Decisions in these designs
 
