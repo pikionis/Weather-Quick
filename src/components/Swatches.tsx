@@ -8,17 +8,17 @@ export function LineSwatch({ color, thin = false }: { color: string; thin?: bool
   )
 }
 
-/** Mounts its chart only when its box comes within 300 px of the screen; until then it keeps the space. */
-export function WhenNear({ height, children }: { height: number; children: ReactNode }) {
+/** Mounts its chart only when its box comes within `margin` of the screen (300 px); until then it keeps the space. */
+export function WhenNear({ height, margin = '300px', children }: { height: number; margin?: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
     const el = box.current
     if (!el || near) return
-    const watch = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '300px 0px' })
+    const watch = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: `${margin} 0px` })
     watch.observe(el)
     return () => watch.disconnect()
-  }, [near])
+  }, [near, margin])
   return near ? (
     children
   ) : (

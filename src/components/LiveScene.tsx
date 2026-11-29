@@ -6,7 +6,7 @@ import { isNight } from '../lib/water'
 import { compassPoint16 } from '../lib/weatherCode'
 import type { Moment } from './KosScene'
 import type { Layers } from './layers'
-import { ChartFallback } from './Swatches'
+import { ChartFallback, WhenNear } from './Swatches'
 
 const KosScene = lazy(() => import('./KosScene'))
 const LiveStrip = lazy(() => import('./LiveStrip'))
@@ -139,9 +139,12 @@ export function LiveScene({ hours, now, current: c, days, today, units: u, daily
         </div>
         <p className="note">The past days and the forecast. Click a day to put the scene on its noon.</p>
       </div>
-      <Suspense fallback={<ChartFallback height={150} />}>
-        <LiveStrip days={days} today={today} at={h.time.slice(0, 10)} measure={measure} units={dailyUnits} onPick={pickDate} />
-      </Suspense>
+      {/* On a phone the strip starts below the screen: drawing it at load was the page's longest task. */}
+      <WhenNear height={150} margin="0px">
+        <Suspense fallback={<ChartFallback height={150} />}>
+          <LiveStrip days={days} today={today} at={h.time.slice(0, 10)} measure={measure} units={dailyUnits} onPick={pickDate} />
+        </Suspense>
+      </WhenNear>
       <p className="note">
         One reading covers the whole frame: Open-Meteo gives the weather of the Kos grid cell. The glow around Kos is its
         temperature. Coastline: Natural Earth; place names: Open-Meteo Geocoding.
