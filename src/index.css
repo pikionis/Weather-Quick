@@ -1690,6 +1690,25 @@ details summary {
   .page-head {
     align-items: flex-start;
   }
+  /* One row each for the menu, the title and the status, one line each: the header keeps its height while the
+     date and the status text change during the first reading (CLS). */
+  .page-head > div:not(.status),
+  .status {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+  .page-head .muted,
+  .status {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .page-head h1 {
     font-size: 24px;
   }
@@ -1756,4 +1775,32 @@ details summary {
   .trange-pos {
     transition: none;
   }
+}
+
+/* PREVIEW ONLY, not for main: the water resolution switch. */
+.water-switch {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgb(6 19 29 / 0.92);
+  font-size: 13px;
+  color: var(--muted);
+}
+.water-switch a {
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.water-switch a[aria-current='true'] {
+  background: var(--ink);
+  color: #06131d;
+  font-weight: 600;
 }

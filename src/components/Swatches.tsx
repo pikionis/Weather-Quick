@@ -1,9 +1,30 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 /** A legend mark that matches a chart line. */
 export function LineSwatch({ color, thin = false }: { color: string; thin?: boolean }) {
   return (
     <svg width="18" height="6" aria-hidden="true">
       <line x1="0" y1="3" x2="18" y2="3" stroke={color} strokeWidth={thin ? 1.25 : 2} />
     </svg>
+  )
+}
+
+/** Mounts its chart only when its box comes within `margin` of the screen (300 px); until then it keeps the space. */
+export function WhenNear({ height, margin = '300px', children }: { height: number; margin?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = box.current
+    if (!el || near) return
+    const watch = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: `${margin} 0px` })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [near, margin])
+  return near ? (
+    children
+  ) : (
+    <div ref={box}>
+      <ChartFallback height={height} />
+    </div>
   )
 }
 

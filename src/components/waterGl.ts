@@ -40,6 +40,8 @@ export interface WaterOptions {
   cell: (w: number, h: number) => number
   /** Land cells for a grid of gw x gh, `cell` px each: the ripples stop and reflect there. */
   wall?: (gw: number, gh: number, cell: number) => Uint8Array
+  /** Canvas px per css px. Default: the screen's, at most 2. Fewer px is less work in every frame. */
+  dpr?: number
 }
 
 export interface WaterGl {
@@ -55,24 +57,38 @@ export interface WaterGl {
   frame(t: number, moving: boolean): void
 }
 
-/** Fine grain on a painted floor, so its gradients do not band. */
+let grainTile: HTMLCanvasElement | null = null
+
+/**
+ * Fine grain on a painted floor, so its gradients do not band: a 64 px tile of faint white noise (0 to 6 levels on
+ * dark water), repeated. Reading back and rewriting every pixel of the floor took about 90 ms on a slow phone.
+ */
 export function grain(c: CanvasRenderingContext2D, w: number, h: number) {
-  const img = c.getImageData(0, 0, w, h)
-  const px = img.data
-  for (let i = 0; i < px.length; i += 4) {
-    const n = (Math.random() - 0.5) * 6
-    px[i] += n
-    px[i + 1] += n
-    px[i + 2] += n
+  if (!grainTile) {
+    grainTile = document.createElement('canvas')
+    grainTile.width = grainTile.height = 64
+    const t = grainTile.getContext('2d')
+    if (!t) return
+    const img = t.createImageData(64, 64)
+    for (let i = 0; i < img.data.length; i += 4) {
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255
+      img.data[i + 3] = Math.round(Math.random() * 6)
+    }
+    t.putImageData(img, 0, 0)
   }
-  c.putImageData(img, 0, 0)
+  const pattern = c.createPattern(grainTile, 'repeat')
+  if (!pattern) return
+  c.save()
+  c.fillStyle = pattern
+  c.fillRect(0, 0, w, h)
+  c.restore()
 }
 
 /** WebGL on the canvas, or null without it. */
 export function createWaterGl(canvas: HTMLCanvasElement, first: Mood, opts: WaterOptions): WaterGl | null {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
   if (!gl) return null
-  const dpr = Math.min(2, window.devicePixelRatio || 1)
+  const dpr = opts.dpr ?? Math.min(2, window.devicePixelRatio || 1)
 
   const shader = (type: number, src: string) => {
     const s = gl.createShader(type)!
@@ -114,14 +130,17 @@ export function createWaterGl(canvas: HTMLCanvasElement, first: Mood, opts: Wate
   let front = 1 // the floor unit that fades in
   let fadeFrom = -Infinity
   let dirty = true // the picture needs drawing even if nothing moves
-  const floor = (unit: number) => {
+  // Paints the floor once and loads it into each unit given.
+  const floor = (...units: number[]) => {
     paper.width = canvas.width
     paper.height = canvas.height
-    const c = paper.getContext('2d', { willReadFrequently: true })
+    const c = paper.getContext('2d')
     if (!c) return
     opts.paint(c, canvas.width, canvas.height, mood, dpr)
-    gl.activeTexture(gl.TEXTURE0 + unit)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paper)
+    for (const unit of units) {
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paper)
+    }
   }
 
   let s: Surface = surface(2, 2)
@@ -143,8 +162,7 @@ export function createWaterGl(canvas: HTMLCanvasElement, first: Mood, opts: Wate
     slopes(s, bytes)
     gl.activeTexture(gl.TEXTURE0)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
-    floor(1)
-    floor(2)
+    floor(1, 2)
     fadeFrom = -Infinity
     dirty = true
   }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ForecastResponse } from '../lib/openMeteo'
 import { chop, dropsPerSecond, isNight, mmPerHour, moodOf, type Mood } from '../lib/water'
 import { createWaterGl, grain, PALETTE } from './waterGl'
+import { waterDpr } from './waterPreview'
 
 interface Weather {
   drops: number
@@ -42,7 +43,7 @@ const cellFor = (w: number, h: number) => Math.max(w < 700 ? 5 : 4, Math.ceil(Ma
 
 /** Runs the background water: rain, chop and the pointer. Returns null without WebGL. */
 function start(canvas: HTMLCanvasElement, weather: { current: Weather }, first: Mood) {
-  const water = createWaterGl(canvas, first, { paint: paintFloor, cell: cellFor })
+  const water = createWaterGl(canvas, first, { paint: paintFloor, cell: cellFor, dpr: waterDpr().background })
   if (!water) return null
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 

@@ -31,7 +31,9 @@ export function toDaily(time: string[], values: (number | null)[]): Daily {
     const v = values[i]
     if (v === null || v === undefined) return
     const date = t.slice(0, 10)
-    hours.set(date, [...(hours.get(date) ?? []), v])
+    const day = hours.get(date)
+    if (day) day.push(v)
+    else hours.set(date, [v])
   })
   const daily: Daily = new Map()
   for (const [date, vs] of hours) {

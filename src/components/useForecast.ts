@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react'
 import { splitDays, todayOf, toDays, type Day } from '../lib/days'
 import { toHours, type Hour } from '../lib/hours'
 import { fetchForecast, forecastUrl, type ForecastQuery } from '../lib/forecastClient'
@@ -62,7 +62,8 @@ export function useForecast() {
     const today = todayOf(body.current)
     const withHistory = query.pastDays > 1
     if (withHistory) historyAsOf.current = today
-    setState((s) => ({
+    // A transition: React renders the dashboard in slices, so the main thread is never blocked for long.
+    startTransition(() => setState((s) => ({
       latest: body,
       past: withHistory ? splitDays(toDays(body.daily), today).past : s.past,
       pastHours: withHistory ? toHours(body.hourly) : s.pastHours,
@@ -70,7 +71,7 @@ export function useForecast() {
       updatedAt: new Date(),
       nextAt: nextAt.current,
       reading: false,
-    }))
+    })))
   }, [])
 
   useEffect(() => {

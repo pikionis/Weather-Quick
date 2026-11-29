@@ -8,7 +8,7 @@ import { weatherText } from '../lib/weatherCode'
 import type { Lines } from './layers'
 import { ADR_URL } from './OpinionHead'
 import { Section } from './Section'
-import { ChartFallback } from './Swatches'
+import { ChartFallback, WhenNear } from './Swatches'
 import type { SecondOpinion } from './useSecondOpinion'
 
 const Next7Chart = lazy(() => import('./Next7Chart'))
@@ -55,9 +55,11 @@ export function Next7Days({ days, today, units: u, second, lines }: Props) {
     >
       <div className="split">
         <div className="split-chart">
-          <Suspense fallback={<ChartFallback height={232} />}>
+          <WhenNear height={232}>
+<Suspense fallback={<ChartFallback height={232} />}>
             <Next7Chart days={second.days} metric={metric} unit={unit} label={label} lines={lines} ready={second.ready} />
           </Suspense>
+</WhenNear>
           <p className="legend">
             {anyOurs && (
               <span>

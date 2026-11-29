@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
 import { addDays, lastDays } from '../lib/correction/dates'
 import { correctedForecast, sourceDays, type ForecastDay } from '../lib/correction/forecast'
 import {
@@ -87,7 +87,10 @@ export function useSecondOpinion(latest: ForecastResponse | null): SecondOpinion
     if (today === null || asked.current === today) return
     asked.current = today
     void request(lastDays(today, historyDays())).then(([previous, era5]) => {
-      if (asked.current === today) setLoaded({ today, opinion: opinionFrom(previous, era5, today) })
+      if (asked.current === today) {
+        const opinion = opinionFrom(previous, era5, today)
+        startTransition(() => setLoaded({ today, opinion }))
+      }
     })
   }, [today])
 
