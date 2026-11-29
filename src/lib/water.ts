@@ -45,10 +45,12 @@ export interface Surface {
   /** Height now and one step ago, row by row. The border cells stay at rest. */
   cur: Float32Array
   prev: Float32Array
+  /** 1 for a cell of land: it stays at rest, so the ripples stop and reflect at the coast. */
+  wall: Uint8Array | null
 }
 
-export function surface(w: number, h: number): Surface {
-  return { w, h, cur: new Float32Array(w * h), prev: new Float32Array(w * h) }
+export function surface(w: number, h: number, wall: Uint8Array | null = null): Surface {
+  return { w, h, cur: new Float32Array(w * h), prev: new Float32Array(w * h), wall }
 }
 
 /** A drop at (x, y), in cells: a smooth dent `radius` cells wide and `strength` deep at its centre. */
@@ -57,18 +59,18 @@ export function drop(s: Surface, x: number, y: number, radius: number, strength:
   for (let j = Math.max(1, Math.floor(y - r)); j <= Math.min(s.h - 2, Math.ceil(y + r)); j++) {
     for (let i = Math.max(1, Math.floor(x - r)); i <= Math.min(s.w - 2, Math.ceil(x + r)); i++) {
       const d = Math.hypot(i - x, j - y)
-      if (d <= r) s.cur[j * s.w + i] -= strength * 0.5 * (1 + Math.cos((Math.PI * d) / r))
+      if (d <= r && !s.wall?.[j * s.w + i]) s.cur[j * s.w + i] -= strength * 0.5 * (1 + Math.cos((Math.PI * d) / r))
     }
   }
 }
 
 /** One step of the wave equation; `damping` takes a little energy each step, so the rings fade. */
 export function step(s: Surface, damping = 0.985): void {
-  const { w, h, cur, prev } = s
+  const { w, h, cur, prev, wall } = s
   for (let j = 1; j < h - 1; j++) {
     let k = j * w + 1
     for (let i = 1; i < w - 1; i++, k++) {
-      prev[k] = ((cur[k - 1] + cur[k + 1] + cur[k - w] + cur[k + w]) * 0.5 - prev[k]) * damping
+      prev[k] = wall?.[k] ? 0 : ((cur[k - 1] + cur[k + 1] + cur[k - w] + cur[k + w]) * 0.5 - prev[k]) * damping
     }
   }
   s.cur = prev
